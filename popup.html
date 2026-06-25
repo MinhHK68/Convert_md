@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convert_md</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@300;400;500;600&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-0: #0b0f19;
+      --bg-1: #111726;
+      --bg-2: #192239;
+      --bg-3: #222d4a;
+      --border: #1e2c45;
+      --border-hi: #2b3e61;
+      --text-0: #f1f5f9;
+      --text-1: #94a3b8;
+      --text-2: #475569;
+      --accent: #00a2ff;
+      --accent-dim: rgba(0, 162, 255, 0.12);
+      --accent-glow: rgba(0, 162, 255, 0.25);
+      --green: #10b981;
+      --green-dim: rgba(16, 185, 129, 0.15);
+      --yellow: #f5c942;
+      --yellow-dim: rgba(245, 201, 66, 0.15);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.15);
+      --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+      --sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg-0);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(0, 162, 255, 0.08) 0, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(0, 162, 255, 0.04) 0, transparent 40%),
+        linear-gradient(rgba(0, 162, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 162, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+      color: var(--text-0);
+      width: 360px;
+      min-height: 480px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ─── Header ─── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-1);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: white;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-name {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      color: var(--text-0);
+    }
+
+    .brand-version {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--text-2);
+      margin-top: 1px;
+    }
+
+    /* ─── LED Status ─── */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .led-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      cursor: default;
+    }
+
+    .led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    .led.idle {
+      background: var(--text-2);
+      box-shadow: none;
+    }
+
+    .led.ready {
+      background: var(--green);
+      box-shadow: 0 0 6px 2px var(--green-dim), 0 0 12px 4px rgba(62,207,142,0.08);
+      animation: pulse-green 2.5s ease-in-out infinite;
+    }
+
+    .led.busy {
+      background: var(--yellow);
+      box-shadow: 0 0 6px 2px var(--yellow-dim), 0 0 12px 4px rgba(245,201,66,0.08);
+      animation: pulse-yellow 0.9s ease-in-out infinite;
+    }
+
+    .led.error {
+      background: var(--red);
+      box-shadow: 0 0 6px 2px var(--red-dim), 0 0 12px 4px rgba(240,91,110,0.08);
+    }
+
+    @keyframes pulse-green {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    @keyframes pulse-yellow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .led-label {
+      font-size: 10px;
+      font-weight: 500;
+      font-family: var(--mono);
+      color: var(--text-1);
+      letter-spacing: 0.5px;
+    }
+
+    .settings-btn {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg-2);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-2);
+      transition: all 0.15s;
+    }
+
+    .settings-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .settings-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* ─── Main Panel ─── */
+    #main-panel {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ─── Mode Indicator ─── */
+    .mode-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .mode-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .mode-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .mode-text {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-1);
+    }
+
+    .mode-val {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--accent);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    /* ─── Drop Zone ─── */
+    .drop-zone {
+      border: 1.5px dashed var(--border-hi);
+      border-radius: 12px;
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--bg-1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .drop-zone::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(91,138,240,0.06) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.drag-over {
+      border-color: var(--accent);
+      background: var(--bg-2);
+    }
+
+    .drop-zone:hover::before,
+    .drop-zone.drag-over::before {
+      background: radial-gradient(ellipse at 50% 0%, rgba(91,138,240,0.12) 0%, transparent 65%);
+    }
+
+    .drop-icon {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 10px;
+      color: var(--text-2);
+      transition: color 0.2s;
+    }
+
+    .drop-zone:hover .drop-icon,
+    .drop-zone.drag-over .drop-icon {
+      color: var(--accent);
+    }
+
+    .drop-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-0);
+      margin-bottom: 4px;
+    }
+
+    .drop-sub {
+      font-size: 10px;
+      color: var(--text-2);
+      line-height: 1.5;
+      font-family: var(--mono);
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    /* ─── Progress ─── */
+    .progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-wrap.visible {
+      display: flex;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .progress-filename {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-1);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 200px;
+    }
+
+    .progress-pct {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .progress-bar-bg {
+      height: 3px;
+      background: var(--bg-3);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #38bdf8);
+      border-radius: 2px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+
+    .progress-step {
+      font-size: 10px;
+      color: var(--text-2);
+      font-family: var(--mono);
+    }
+
+    /* ─── Result Preview ─── */
+    .result-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .result-wrap.visible {
+      display: flex;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .result-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .result-label svg {
+      width: 11px;
+      height: 11px;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .btn-xs {
+      height: 22px;
+      padding: 0 8px;
+      font-size: 9px;
+      font-weight: 600;
+      font-family: var(--mono);
+      letter-spacing: 0.4px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      color: var(--text-1);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+      text-transform: uppercase;
+    }
+
+    .btn-xs:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .btn-xs.success {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--green-dim);
+    }
+
+    #clear-btn:hover {
+      border-color: var(--red);
+      color: var(--red);
+      background: var(--red-dim);
+    }
+
+    .result-preview {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      line-height: 1.6;
+      color: var(--text-1);
+      max-height: 100px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .inject-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 10px;
+      font-family: var(--mono);
+      font-weight: 500;
+    }
+
+    .inject-status.injecting {
+      background: var(--yellow-dim);
+      color: var(--yellow);
+      border: 1px solid rgba(245,201,66,0.2);
+    }
+
+    .inject-status.injected {
+      background: var(--green-dim);
+      color: var(--green);
+      border: 1px solid rgba(62,207,142,0.2);
+    }
+
+    .inject-status.inject-error {
+      background: var(--red-dim);
+      color: var(--red);
+      border: 1px solid rgba(240,91,110,0.2);
+    }
+
+    .inject-status svg {
+      width: 11px;
+      height: 11px;
+      flex-shrink: 0;
+    }
+
+    /* ─── Recent Files ─── */
+    .recent-section {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .recent-title {
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--text-2);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 7px;
+    }
+
+    .recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .recent-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+    }
+
+    .recent-name {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--text-1);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 200px;
+    }
+
+    .recent-time {
+      font-family: var(--mono);
+      font-size: 8.5px;
+      color: var(--text-2);
+    }
+
+    /* ─── Settings Panel ─── */
+    #settings-panel {
+      display: none;
+      padding: 16px;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    #settings-panel.open {
+      display: flex;
+    }
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+
+    .settings-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-0);
+    }
+
+    .section-label {
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--text-2);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 7px;
+    }
+
+    /* ─── Mode Toggle ─── */
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .mode-option {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      background: var(--bg-2);
+      transition: all 0.15s;
+    }
+
+    .mode-option:hover {
+      border-color: var(--border-hi);
+      background: var(--bg-3);
+    }
+
+    .mode-option.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .mode-option-icon {
+      font-size: 18px;
+      margin-bottom: 2px;
+    }
+
+    .mode-option-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-0);
+    }
+
+    .mode-option-desc {
+      font-size: 9px;
+      color: var(--text-2);
+      line-height: 1.4;
+    }
+
+    .mode-option.active .mode-option-name {
+      color: var(--accent);
+    }
+
+    /* ─── Language Selector ─── */
+    .lang-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .lang-option {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      background: var(--bg-2);
+      transition: all 0.15s;
+      font-size: 10px;
+      font-weight: 600;
+      font-family: var(--mono);
+      color: var(--text-1);
+    }
+
+    .lang-option:hover {
+      border-color: var(--border-hi);
+      background: var(--bg-3);
+      color: var(--text-0);
+    }
+
+    .lang-option.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    /* ─── Injection Method Selector ─── */
+    .method-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .method-option {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      background: var(--bg-2);
+      transition: all 0.15s;
+      font-size: 10px;
+      font-weight: 600;
+      font-family: var(--mono);
+      color: var(--text-1);
+    }
+
+    .method-option:hover {
+      border-color: var(--border-hi);
+      background: var(--bg-3);
+      color: var(--text-0);
+    }
+
+    .method-option.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    /* ─── API Key Section ─── */
+    .api-section {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .api-section.hidden {
+      display: none;
+    }
+
+    .api-field {
+      display: flex;
+      gap: 6px;
+    }
+
+    .api-input {
+      flex: 1;
+      height: 32px;
+      padding: 0 10px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-0);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .api-input:focus {
+      border-color: var(--accent);
+    }
+
+    .api-input::placeholder {
+      color: var(--text-2);
+    }
+
+    .btn-sm {
+      height: 32px;
+      padding: 0 12px;
+      font-size: 10px;
+      font-weight: 600;
+      font-family: var(--mono);
+      letter-spacing: 0.3px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-3);
+      color: var(--text-1);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-sm:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .btn-sm.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .btn-sm.primary:hover {
+      background: #4a7ae0;
+      border-color: #4a7ae0;
+      color: white;
+    }
+
+    .get-key-link {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      color: var(--accent);
+      text-decoration: none;
+      font-family: var(--mono);
+      padding: 5px 0;
+      transition: opacity 0.15s;
+    }
+
+    .get-key-link:hover {
+      opacity: 0.75;
+    }
+
+    .get-key-link svg {
+      width: 11px;
+      height: 11px;
+    }
+
+    /* ─── Native Messaging Section ─── */
+    .native-section {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .native-section.hidden {
+      display: none;
+    }
+
+    .native-info {
+      padding: 10px 12px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 10px;
+      color: var(--text-1);
+      line-height: 1.5;
+    }
+
+    .native-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .native-status {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+
+    .native-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .native-dot.connected {
+      background: var(--green);
+      box-shadow: 0 0 5px var(--green-dim);
+    }
+
+    /* ─── Auto-inject Toggle ─── */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .toggle-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .toggle-name {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-0);
+    }
+
+    .toggle-desc {
+      font-size: 9px;
+      color: var(--text-2);
+    }
+
+    .toggle {
+      position: relative;
+      width: 32px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      transition: all 0.2s;
+    }
+
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      height: 12px;
+      width: 12px;
+      left: 2px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--text-2);
+      border-radius: 50%;
+      transition: all 0.2s;
+    }
+
+    .toggle input:checked + .toggle-slider {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+    }
+
+    .toggle input:checked + .toggle-slider::before {
+      transform: translateX(14px) translateY(-50%);
+      background: var(--accent);
+    }
+
+    /* ─── Footer ─── */
+    .footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-1);
+    }
+
+    .footer-back {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      color: var(--text-2);
+      cursor: pointer;
+      padding: 3px 0;
+      transition: color 0.15s;
+    }
+
+    .footer-back:hover {
+      color: var(--text-1);
+    }
+
+    .footer-back svg {
+      width: 11px;
+      height: 11px;
+    }
+
+    .save-btn {
+      height: 28px;
+      padding: 0 14px;
+      font-size: 10px;
+      font-weight: 600;
+      font-family: var(--mono);
+      letter-spacing: 0.3px;
+      border-radius: 6px;
+      border: none;
+      background: var(--accent);
+      color: white;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .save-btn:hover {
+      background: #4a7ae0;
+    }
+
+    .save-btn.saved {
+      background: var(--green);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-hi);
+      border-radius: 2px;
+    }
+
+    /* Transitions */
+    #main-panel,
+    #settings-panel {
+      animation: fadeIn 0.15s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── Header ─── -->
+<header class="header">
+  <div class="brand">
+    <img src="icons/icon32.png" alt="Logo" style="width: 28px; height: 28px; border-radius: 6px; object-fit: cover;" />
+    <div>
+      <div class="brand-name">Convert<span style="color: var(--accent);">_md</span></div>
+      <div class="brand-version">v1.2.0</div>
+    </div>
+  </div>
+  <div class="status-bar">
+    <div class="led-wrap" title="System status">
+      <div class="led idle" id="led"></div>
+      <span class="led-label" id="led-label">IDLE</span>
+    </div>
+    <button class="settings-btn" id="settings-toggle" title="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- ─── Main Panel ─── -->
+<div id="main-panel">
+
+  <!-- Mode chip -->
+  <div class="mode-chip">
+    <div class="mode-left">
+      <div class="mode-dot"></div>
+      <span class="mode-text">Processing via</span>
+    </div>
+    <span class="mode-val" id="mode-display">CLOUD</span>
+  </div>
+
+  <!-- Drop Zone -->
+  <div class="drop-zone" id="drop-zone">
+    <input type="file" class="file-input" id="file-input" accept=".pdf,.doc,.docx,.txt,.md,.rtf,.odt,.ppt,.pptx,.xls,.xlsx,.csv,.html" multiple />
+    <svg class="drop-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="8" y="4" width="32" height="40" rx="4" stroke-width="1.5"/>
+      <path d="M16 16h16M16 22h16M16 28h10"/>
+      <path d="M34 34l4 4M34 38l4-4" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div class="drop-title">Drop document or click to upload</div>
+    <div class="drop-sub">PDF · DOCX · TXT · MD · PPTX · XLSX · CSV · HTML</div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap" id="progress-wrap">
+    <div class="progress-meta">
+      <span class="progress-filename" id="progress-filename">document.pdf</span>
+      <span class="progress-pct" id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-bar"></div>
+    </div>
+    <span class="progress-step" id="progress-step">Reading file…</span>
+  </div>
+
+  <!-- Result -->
+  <div class="result-wrap" id="result-wrap">
+    <div class="result-header">
+      <div class="result-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Converted
+        <span id="char-count" style="font-family:var(--mono);font-size:9px;color:var(--text-2);margin-left:5px;font-weight:400;letter-spacing:0"></span>
+      </div>
+      <div class="result-actions">
+        <button class="btn-xs" id="clear-btn" title="Clear result">
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          Clear
+        </button>
+        <button class="btn-xs" id="copy-btn">
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy
+        </button>
+        <button class="btn-xs" id="download-btn">
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download
+        </button>
+        <button class="btn-xs" id="reinject-btn">
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2v6h-6"/><path d="M21 13a9 9 0 1 1-3-7.7L21 8"/></svg>
+          Inject
+        </button>
+      </div>
+    </div>
+    <div class="result-preview" id="result-preview"></div>
+    <div class="inject-status" id="inject-status" style="display:none"></div>
+  </div>
+
+  <!-- Recent files -->
+  <div class="recent-section" id="recent-section" style="display:none">
+    <div class="recent-title" id="recent-section-title">Recent Conversions</div>
+    <div class="recent-list" id="recent-list"></div>
+  </div>
+
+</div>
+
+<!-- ─── Settings Panel ─── -->
+<div id="settings-panel">
+
+  <div class="settings-header">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-2)" stroke-width="2">
+      <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+    <span class="settings-title">Settings</span>
+  </div>
+
+  <!-- Processing Mode -->
+  <div>
+    <div class="section-label" id="lbl-processing-mode">Processing Mode</div>
+    <div class="mode-toggle">
+      <div class="mode-option" id="opt-cloud" data-mode="cloud">
+        <div class="mode-option-icon">☁️</div>
+        <div class="mode-option-name">Cloud API</div>
+        <div class="mode-option-desc">Fast, no setup. Requires API key.</div>
+      </div>
+      <div class="mode-option" id="opt-native" data-mode="native">
+        <div class="mode-option-icon">🖥️</div>
+        <div class="mode-option-name">Local / Native</div>
+        <div class="mode-option-desc">Private, offline. Needs host app.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Settings -->
+  <div class="api-section" id="api-section">
+    <div class="section-label" id="lbl-cloud-api-key">Cloud API Key</div>
+    <div class="api-field">
+      <input class="api-input" type="password" id="api-key-input" placeholder="sk-••••••••••••••••" />
+      <button class="btn-sm primary" id="save-key-btn">Save</button>
+    </div>
+    <a class="get-key-link" id="get-key-link" href="#" target="_blank">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+        <polyline points="15 3 21 3 21 9"/>
+        <line x1="10" y1="14" x2="21" y2="3"/>
+      </svg>
+      Get Mathpix API key →
+    </a>
+  </div>
+
+  <!-- Native Settings -->
+  <div class="native-section hidden" id="native-section">
+    <div class="section-label" id="lbl-native-messaging">Native Messaging</div>
+    <div class="native-info">
+      A local host application must be installed for native processing. 
+      <strong style="color:var(--text-0)" id="native-host-name">convert_md-host</strong> will be invoked via Chrome Native Messaging.
+    </div>
+    <div class="native-status-row">
+      <div class="native-status">
+        <div class="native-dot" id="native-dot"></div>
+        <span id="native-status-text" style="font-family:var(--mono);font-size:10px;color:var(--text-1)">Not detected</span>
+      </div>
+      <button class="btn-sm" id="test-native-btn">Test Connection</button>
+    </div>
+  </div>
+
+  <!-- Auto-inject -->
+  <div>
+    <div class="section-label" id="lbl-behavior">Behavior</div>
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <span class="toggle-name">Auto-inject to chat</span>
+        <span class="toggle-desc">Paste markdown into focused AI input</span>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="auto-inject-toggle" checked />
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Injection Method -->
+  <div>
+    <div class="section-label" id="lbl-inject-method">Injection Method / Phương thức chèn</div>
+    <div class="method-toggle">
+      <div class="method-option" id="method-text" data-method="text">
+        <span class="method-name">Paste Text</span>
+      </div>
+      <div class="method-option" id="method-file" data-method="file">
+        <span class="method-name">Attach File</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Language Settings -->
+  <div>
+    <div class="section-label" id="lbl-lang-settings">Language / Ngôn ngữ</div>
+    <div class="lang-toggle">
+      <div class="lang-option" id="lang-en" data-lang="en">
+        <span class="lang-name">English</span>
+      </div>
+      <div class="lang-option" id="lang-vi" data-lang="vi">
+        <span class="lang-name">Tiếng Việt</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ─── Footer ─── -->
+<footer class="footer" id="footer">
+  <div class="footer-back" id="back-btn" style="display:none">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="15 18 9 12 15 6"/>
+    </svg>
+    Back
+  </div>
+  <div style="flex:1"></div>
+  <button class="save-btn" id="footer-save" style="display:none">Save Settings</button>
+</footer>
+
+<script src="popup.js"></script>
+</body>
+</html>

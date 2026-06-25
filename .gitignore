@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Windows system files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ID / Config files
+.idea/
+.vscode/
+
+# Local configuration from registry scripts
+*.log

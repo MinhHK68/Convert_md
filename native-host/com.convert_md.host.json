@@ -1,0 +1,9 @@
+{
+  "name": "com.convert_md.host",
+  "description": "Convert_md Native Messaging Host — converts documents to Markdown locally",
+  "path": "/usr/local/bin/convert_md-host",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://YOUR_EXTENSION_ID_HERE/"
+  ]
+}
