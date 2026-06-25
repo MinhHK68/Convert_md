@@ -87,7 +87,7 @@ Sau đó nhập **Extension ID** khi được yêu cầu.
    * **Dán văn bản:** Dán thẳng nội dung Markdown vào ô nhập liệu AI (Thích hợp cho văn bản ngắn, ghi chú).
    * **Đính kèm tệp:** Tự động tạo tệp `.md` tạm thời và đính kèm vào phần file tải lên của Claude/Gemini (Khuyên dùng cho văn bản dài, giúp tránh lag trình duyệt).
 5. Mở tab Claude hoặc Gemini, mở popup Convert_md lên và kéo thả file tài liệu của bạn vào vùng nét đứt.
-6. **Tận hưởng thành quả!** Mã nguồn làm rối siêu nhẹ giúp extension chạy mượt mà, tự động điền và tải lên chỉ trong tích tắc.
+6. **Tận hưởng thành quả!** Extension chạy mượt mà, tự động điền và tải lên chỉ trong tích tắc.
 
 ---
 
